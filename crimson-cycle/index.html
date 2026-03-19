@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crimson Cycle - Action RPG</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Game Canvas Layer -->
+        <canvas id="gameCanvas"></canvas>
+        
+        <!-- UI Overlay Layer -->
+        <div id="ui-layer">
+            <!-- Health Orb -->
+            <div class="orb-wrapper" id="orb-health-wrapper">
+                <div class="orb-container">
+                    <div class="orb-bg"></div>
+                    <div class="orb-fluid health-fluid" id="health-fluid"></div>
+                    <div class="orb-glass"></div>
+                    <div class="orb-glare"></div>
+                </div>
+                <div class="orb-value" id="health-value">100 / 100</div>
+            </div>
+            
+            <!-- Action Bar -->
+            <div id="action-bar-container">
+                <div id="exp-bar-container">
+                    <div id="exp-bar-fill"></div>
+                </div>
+                <div id="action-bar">
+                    <div class="skill-slot active" title="Basic Attack (Auto/Left Click)">
+                        <span class="key-bind">LMB</span>
+                        <div class="skill-icon attack-icon"></div>
+                        <div class="cooldown-overlay" id="cd-lmb"></div>
+                    </div>
+                    <div class="skill-slot" title="Ice Nova (Key 1, 30 Mana)">
+                        <span class="key-bind">1</span>
+                        <div class="skill-icon ice-icon"></div>
+                        <div class="cooldown-overlay" id="cd-1"></div>
+                    </div>
+                    <div class="skill-slot" title="Teleport (Key 2, 40 Mana)">
+                        <span class="key-bind">2</span>
+                        <div class="skill-icon teleport-icon"></div>
+                        <div class="cooldown-overlay" id="cd-2"></div>
+                    </div>
+                    <div class="skill-slot" title="Fireball (Right Click, 20 Mana)">
+                        <span class="key-bind">RMB</span>
+                        <div class="skill-icon spell-icon"></div>
+                        <div class="cooldown-overlay" id="cd-rmb"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mana Orb -->
+            <div class="orb-wrapper" id="orb-mana-wrapper">
+                <div class="orb-container">
+                    <div class="orb-bg"></div>
+                    <div class="orb-fluid mana-fluid" id="mana-fluid"></div>
+                    <div class="orb-glass"></div>
+                    <div class="orb-glare"></div>
+                </div>
+                <div class="orb-value" id="mana-value">50 / 50</div>
+            </div>
+
+            <!-- HUD Buttons -->
+            <div id="hud-buttons">
+                <button onclick="toggleStats()" title="Character (C)">👤</button>
+                <button onclick="toggleInventory()" title="Inventory (I)">🎒</button>
+                <button onclick="toggleChronicle()" title="Chronicle (K)">📜</button>
+            </div>
+        </div>
+        
+        <!-- Top Left Status -->
+        <div id="status-panel">
+            <div class="status-text" id="level-display">Level 1</div>
+            <div class="status-text" id="score-display">Kills: 0</div>
+            <div class="status-instruction">Shift + Click to force attack</div>
+            <div class="status-instruction">Right Click for Fireball (20 Mana)</div>
+        </div>
+
+        <!-- Character Stats Panel -->
+        <div id="stats-panel" class="hidden">
+            <h2>Character Stats</h2>
+            <div class="stat-row"><span>Level:</span> <span id="stat-level">1</span></div>
+            <div class="stat-row"><span>Available Points:</span> <span id="stat-points" class="highlight">0</span></div>
+            <hr>
+            <div class="stat-row"><span>STR (Damage/HP):</span> <span id="stat-str">10</span> <button class="btn-stat" data-stat="str">+</button></div>
+            <div class="stat-row"><span>DEX (Speed/Crit):</span> <span id="stat-dex">10</span> <button class="btn-stat" data-stat="dex">+</button></div>
+            <div class="stat-row"><span>INT (Mana/Spell Dmg):</span> <span id="stat-int">10</span> <button class="btn-stat" data-stat="int">+</button></div>
+            <div class="stat-row"><span>VIT (Max HP):</span> <span id="stat-vit">10</span> <button class="btn-stat" data-stat="vit">+</button></div>
+            <hr>
+            <div class="stat-row"><span>Attack Damage:</span> <span id="stat-atk">35</span></div>
+            <div class="stat-row"><span>Max HP:</span> <span id="stat-maxhp">200</span></div>
+            <div class="stat-row"><span>Max Mana:</span> <span id="stat-maxmana">100</span></div>
+            <div class="close-hint">Press 'C' to close</div>
+        </div>
+
+        <!-- Inventory Panel -->
+        <div id="inventory-panel" class="hidden">
+            <h2>Inventory</h2>
+            <div id="inventory-grid"></div>
+            <div class="close-hint">Press 'I' to close. Click item to use/equip.</div>
+        </div>
+
+        <!-- Chronicle Panel -->
+        <div id="chronicle-panel" class="panel hidden">
+            <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center;">
+                <h2>ITEM CHRONICLE</h2>
+                <button class="close-btn" onclick="toggleChronicle()" style="background:none; border:none; color:white; font-size:24px; cursor:pointer;">×</button>
+            </div>
+            <div class="chronicle-content">
+                <div class="chronicle-tabs">
+                    <button class="tab-btn active" onclick="setChronicleTab('weapon')">WEAPONS</button>
+                    <button class="tab-btn" onclick="setChronicleTab('armor')">ARMOR</button>
+                    <button class="tab-btn" onclick="setChronicleTab('amulet')">AMULETS</button>
+                </div>
+                <div id="chronicle-grid" class="discovery-grid">
+                    <!-- Discovered items populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Menu -->
+        <div id="main-menu">
+            <h1 class="game-title">Crimson Cycle</h1>
+            <p class="subtitle">An Action RPG Experience</p>
+            <div class="menu-buttons">
+                <button id="btn-new-game" disabled>Loading Assets...</button>
+                <button id="btn-load-game" disabled title="Coming Soon">Load Game</button>
+            </div>
+        </div>
+
+        <!-- Class Selection -->
+        <div id="class-select" class="hidden">
+            <h2>Select Your Class</h2>
+            <div class="class-cards">
+                <div class="class-card" data-class="warrior">
+                    <h3>Warrior</h3>
+                    <p>High Strength & Vitality.<br>Starts with 3 Health Potions.</p>
+                </div>
+                <div class="class-card" data-class="mage">
+                    <h3>Mage</h3>
+                    <p>High Intelligence.<br>Starts with 3 Mana Potions.</p>
+                </div>
+                <div class="class-card" data-class="rogue">
+                    <h3>Rogue</h3>
+                    <p>High Dexterity & Speed.<br>Starts with mixed items.</p>
+                </div>
+            </div>
+            <div class="menu-buttons">
+                <button id="btn-start-adventure" disabled>Start Adventure</button>
+                <button id="btn-back-menu">Back</button>
+            </div>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div id="game-over" class="hidden">
+            <h1>YOU HAVE DIED</h1>
+            <p id="final-score">Your deeds of valor will be remembered.</p>
+            <button id="restart-btn">Resurrect</button>
+        </div>
+    </div>
+    
+    <script src="js/core/globals.js"></script>
+    <script src="js/core/assets.js"></script>
+    <script src="js/entities/Item.js"></script>
+    <script src="js/entities/Enemy.js"></script>
+    <script src="js/entities/Player.js"></script>
+    <script src="js/ui/ui.js"></script>
+    <script src="js/core/input.js"></script>
+    <script src="js/core/game.js"></script>
+</body>
+</html>
